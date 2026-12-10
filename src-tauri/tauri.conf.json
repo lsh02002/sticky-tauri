@@ -22,7 +22,8 @@
       "csp": {
         "default-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' asset: http://asset.localhost blob: data:"
+        "img-src": "'self' asset: http://asset.localhost blob: data:",
+        "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com"
       },
       "assetProtocol": {
         "enable": true,
