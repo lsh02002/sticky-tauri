@@ -10,6 +10,7 @@ const typeLabel = {
   todo: "투두",
   expense: "가계부",
   photo: "사진",
+  youtube: "유튜브",
 } as const;
 
 const typeIcon = {
@@ -18,6 +19,7 @@ const typeIcon = {
   todo: "bi-check2-square",
   expense: "bi-wallet2",
   photo: "bi-image",
+  youtube: "bi-youtube",
 } as const;
 
 export function NoteListCard({

@@ -10,6 +10,8 @@ import type {
   PhotoNote,
   FolderType,
   PhotoItem,
+  YoutubeNote,
+  YoutubeItem,
 } from "../types/note";
 
 export const noteApi = {
@@ -139,6 +141,15 @@ export const noteApi = {
   },
   deleteRichTextPhoto(photoId: number) {
     return invoke<void>("delete_rich_text_photo", { photoId });
+  },
+  addYoutube(noteId: number, url: string, title?: string, thumbnailUrl?: string) {
+    return invoke<YoutubeItem>("add_youtube", { input: { noteId, url, title, thumbnailUrl } });
+  },
+  listYoutubes(noteId: number) {
+    return invoke<YoutubeNote>("list_youtubes", { noteId });
+  },
+  deleteYoutube(youtubeId: number) {
+    return invoke<void>("delete_youtube", { youtubeId });
   },
   openManagerWindow() {
     return invoke<void>("open_manager_window");

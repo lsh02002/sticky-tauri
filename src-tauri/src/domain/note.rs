@@ -8,6 +8,7 @@ pub enum NoteType {
     Todo,
     Expense,
     Photo,
+    Youtube,
 }
 
 impl NoteType {
@@ -18,6 +19,7 @@ impl NoteType {
             Self::Todo => "todo",
             Self::Expense => "expense",
             Self::Photo => "photo",
+            Self::Youtube => "youtube",
         }
     }
 }

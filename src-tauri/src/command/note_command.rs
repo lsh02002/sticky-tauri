@@ -2,7 +2,7 @@ use tauri::State;
 
 use crate::{
     AppState, domain::{
-        AddExpenseInput, AddPhotoInput, AddRichTextWithPhotosInput, AddTodoInput, CreateFolderRequest, CreateNoteInput, ExpenseItem, ExpenseNote, Folder, NoteSummary, PhotoItem, PhotoNote, RichTextContent, SetDeletedNoteInput, TextNote, TodoItem, TodoNote, ToggleTodoInput, UpdateNoteColorInput, UpdateTextNoteInput,
+        AddExpenseInput, AddPhotoInput, AddRichTextWithPhotosInput, AddTodoInput, CreateFolderRequest, CreateNoteInput, ExpenseItem, ExpenseNote, Folder, NoteSummary, PhotoItem, PhotoNote, RichTextContent, SetDeletedNoteInput, TextNote, TodoItem, TodoNote, ToggleTodoInput, UpdateNoteColorInput, UpdateTextNoteInput, AddYoutubeInput, YoutubeItem, YoutubeNote,
     }, service::NoteService,
 };
 
@@ -253,4 +253,24 @@ pub async fn delete_rich_text_photo(
 ) -> Result<(), String> {
     let db = state.connection()?;
     NoteService::delete_rich_text_photo(&db, photo_id).map_err(|e| e.to_string())
+}
+#[tauri::command]
+pub async fn add_youtube(
+    state: State<'_, AppState>,
+    input: AddYoutubeInput,
+) -> Result<YoutubeItem, String> {
+    let db = state.connection()?;
+    NoteService::add_youtube(&db, input).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn list_youtubes(state: State<'_, AppState>, note_id: i64) -> Result<YoutubeNote, String> {
+    let db = state.connection()?;
+    NoteService::list_youtubes(&db, note_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn delete_youtube(state: State<'_, AppState>, youtube_id: i64) -> Result<(), String> {
+    let db = state.connection()?;
+    NoteService::delete_youtube(&db, youtube_id).map_err(|e| e.to_string())
 }

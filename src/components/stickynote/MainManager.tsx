@@ -52,6 +52,12 @@ export default function MainManager() {
       className: "btn-secondary",
       icon: "bi-image",
     },
+    {
+      type: "youtube",
+      label: "유튜브",
+      className: "btn-danger",
+      icon: "bi-youtube",
+    },
   ] as const;
 
   useEffect(() => {
@@ -217,7 +223,9 @@ export default function MainManager() {
               ? "새 가계부"
               : noteType === "richText"
                 ? "새 리치 텍스트 메모"
-                : "새 사진 메모";
+                : noteType === "photo"
+                  ? "새 사진 메모"
+                  : "새 유튜브 메모";
 
       const note = await noteApi.createNote(
         noteType,

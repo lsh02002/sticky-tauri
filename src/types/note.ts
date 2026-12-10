@@ -1,4 +1,10 @@
-export type NoteType = "text" | "richText" | "todo" | "expense" | "photo";
+export type NoteType =
+  | "text"
+  | "richText"
+  | "todo"
+  | "expense"
+  | "photo"
+  | "youtube";
 
 export interface NoteSummary {
   id: number;
@@ -61,6 +67,20 @@ export interface PhotoItem {
 export interface PhotoNote {
   note: NoteSummary;
   items: PhotoItem[];
+}
+
+export interface YoutubeItem {
+  id: number;
+  noteId: number;
+  url: string;  
+  title?: string;
+  thumbnailUrl?: string;
+  position: number;
+}
+
+export interface YoutubeNote {
+  note: NoteSummary;
+  items: YoutubeItem[];
 }
 
 export interface FolderType {

@@ -1,5 +1,12 @@
 # Sticky Tauri
 
+- 이번에 유튜브 동영상 메모도 추가했는데 죄송한데요? db를 다시 설치해야 할것 같습니다.
+- notes 테이블의 note_type TEXT NOT NULL CHECK(note_type IN ('text', 'richText', 'todo', 'expense', 'photo', 'youtube')),
+- 이 부분을 추가해서요 youtube_items 테이블은 새로 추가 되는거니까 상관 없는데
+- notes 테이블은 수정하는 거라서요? 기술이 좋으셔서 고칠 방법이 있으시면 CHECK부분에 'youtube' 추가해주시면 됩니다.
+- C:\Users\...\AppData\Roaming\sticky.tauri 이부분 지우시면 될것 같습니다.
+- 참고로 지금은 동영상을 링크로 입력하는 방식입니다.
+
 Tauri 2 + Rust + SQLite + React + Bootstrap로 만든 모듈형 스티키 메모 앱입니다.
 
 ## 기능
@@ -9,6 +16,7 @@ Tauri 2 + Rust + SQLite + React + Bootstrap로 만든 모듈형 스티키 메모
 - 투두리스트 메모
 - 가계부 메모
 - 사진 메모
+- 유튜브 메모
 - 메모 색상 변경
 - 메모 삭제
 - SQLite 영속 저장

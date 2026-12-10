@@ -10,6 +10,7 @@ import { ExpenseMemo } from "../../components/card/ExpenseMemo";
 import type { NoteSummary, SelectOption } from "../../types/note";
 import { PhotoMemo } from "../card/PhotoMemo";
 import { RichTextMemo } from "../card/RichTextMemo";
+import { YoutubeMemo } from "../card/YoutubeMemo";
 
 const colors = ["#fff59d", "#ffccbc", "#c8e6c9", "#bbdefb", "#e1bee7"];
 
@@ -446,9 +447,16 @@ export default function StickyNote() {
 
           {note.noteType === "photo" && <PhotoMemo noteId={note.id} />}
 
-          {!["text", "richText", "todo", "expense", "photo"].includes(
-            note.noteType,
-          ) && (
+          {note.noteType === "youtube" && <YoutubeMemo noteId={note.id} />}
+
+          {![
+            "text",
+            "richText",
+            "todo",
+            "expense",
+            "photo",
+            "youtube",
+          ].includes(note.noteType) && (
             <div className="alert alert-danger">
               지원하지 않는 메모 타입입니다: {note.noteType}
             </div>

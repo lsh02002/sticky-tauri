@@ -6,7 +6,7 @@ use crate::{
     domain::{
         AddExpenseInput, AddPhotoInput, AddTodoInput, CreateNoteInput, ExpenseItem, ExpenseNote,
         NoteSummary, PhotoItem, PhotoNote, TextNote, TodoItem, TodoNote, ToggleTodoInput,
-        UpdateNoteColorInput, UpdateTextNoteInput,
+        UpdateNoteColorInput, UpdateTextNoteInput, AddYoutubeInput, YoutubeItem, YoutubeNote,
     },
     error::{AppError, AppResult},
 };
@@ -320,5 +320,25 @@ impl NoteService {
 
     pub fn delete_rich_text_photo(connection: &Connection, photo_id: i64) -> AppResult<()> {
         SqliteNoteRepository::delete_photo(connection, photo_id)
+    }
+
+    pub fn add_youtube(connection: &Connection, input: AddYoutubeInput) -> AppResult<YoutubeItem> {
+        Self::require_type(connection, input.note_id, "youtube")?;
+        if input.url.trim().is_empty() {
+            return Err(AppError::Validation("URL을 입력해주세요.".into()));
+        }
+        SqliteNoteRepository::add_youtube(connection, input)
+    }
+
+    pub fn list_youtubes(connection: &Connection, note_id: i64) -> AppResult<YoutubeNote> {
+        Self::require_type(connection, note_id, "youtube")?;
+        let note = SqliteNoteRepository::find_note(connection, note_id)?
+            .ok_or_else(|| AppError::NotFound("메모".into()))?;
+        let items = SqliteNoteRepository::list_youtubes(connection, note_id)?;
+        Ok(YoutubeNote { note, items })
+    }
+
+    pub fn delete_youtube(connection: &Connection, youtube_id: i64) -> AppResult<()> {
+        SqliteNoteRepository::delete_youtube(connection, youtube_id)
     }
 }

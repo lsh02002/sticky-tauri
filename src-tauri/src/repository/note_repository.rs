@@ -1,5 +1,5 @@
 use crate::{
-    domain::{CreateFolderRequest, ExpenseItem, Folder, NoteSummary, PhotoItem, TodoItem},
+    domain::{CreateFolderRequest, ExpenseItem, Folder, NoteSummary, PhotoItem, TodoItem, AddYoutubeInput, YoutubeItem},
     error::{AppError, AppResult},
 };
 use rusqlite::{params, Connection, OptionalExtension, Row};
@@ -23,7 +23,7 @@ impl SqliteNoteRepository {
 
             CREATE TABLE IF NOT EXISTS notes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                note_type TEXT NOT NULL CHECK(note_type IN ('text', 'richText', 'todo', 'expense', 'photo')),
+                note_type TEXT NOT NULL CHECK(note_type IN ('text', 'richText', 'todo', 'expense', 'photo', 'youtube')),
                 title TEXT NOT NULL DEFAULT '',
                 color TEXT NOT NULL DEFAULT '#fff59d',
                 x REAL NOT NULL DEFAULT 40,
@@ -75,6 +75,16 @@ impl SqliteNoteRepository {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 note_id INTEGER NOT NULL,
                 file_path TEXT NOT NULL,
+                position INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY(note_id) REFERENCES notes(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS youtube_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                note_id INTEGER NOT NULL,
+                url TEXT NOT NULL,
+                title TEXT,
+                thumbnail_url TEXT,
                 position INTEGER NOT NULL DEFAULT 0,
                 FOREIGN KEY(note_id) REFERENCES notes(id) ON DELETE CASCADE
             );
@@ -608,6 +618,58 @@ impl SqliteNoteRepository {
             connection.execute("DELETE FROM photo_items WHERE id = ?1", params![photo_id])?;
         if changed == 0 {
             return Err(AppError::NotFound("사진".into()));
+        }
+        Ok(())
+    }
+
+    pub fn add_youtube(
+        connection: &Connection,
+        input: AddYoutubeInput,
+    ) -> AppResult<YoutubeItem> {
+        let position: i64 = connection.query_row(
+            "SELECT COALESCE(MAX(position), -1) + 1 FROM youtube_items WHERE note_id = ?1",
+            params![input.note_id],
+            |row| row.get(0),
+        )?;
+        connection.execute(
+            "INSERT INTO youtube_items (note_id, url, title, thumbnail_url, position) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![input.note_id, input.url, input.title, input.thumbnail_url, position],
+        )?;
+        Ok(YoutubeItem {
+            id: connection.last_insert_rowid(),
+            note_id: input.note_id,
+            url: input.url.into(),            
+            title: input.title.map(|s| s.into()),
+            thumbnail_url: input.thumbnail_url.map(|s| s.into()),
+            position,
+        })
+    }
+
+    pub fn list_youtubes(connection: &Connection, note_id: i64) -> AppResult<Vec<YoutubeItem>> {
+        let mut stmt = connection.prepare(
+            "SELECT id, url, title, thumbnail_url, position FROM youtube_items WHERE note_id = ?1 ORDER BY position, id",
+        )?;
+        let rows = stmt.query_map(params![note_id], |row| {
+            Ok(YoutubeItem {
+                id: row.get(0)?,
+                note_id,
+                url: row.get(1)?,                
+                title: row.get(2)?,
+                thumbnail_url: row.get(3)?,
+                position: row.get(4)?,
+            })
+        })?;
+
+        let items = rows.collect::<Result<Vec<_>, _>>()?;
+
+        Ok(items)
+    }
+
+    pub fn delete_youtube(connection: &Connection, youtube_id: i64) -> AppResult<()> {
+        let changed =
+            connection.execute("DELETE FROM youtube_items WHERE id = ?1", params![youtube_id])?;
+        if changed == 0 {
+            return Err(AppError::NotFound("유튜브".into()));
         }
         Ok(())
     }
